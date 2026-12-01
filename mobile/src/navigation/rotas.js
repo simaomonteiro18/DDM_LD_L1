@@ -7,6 +7,8 @@ import ArtigosScreen from '../screens/ArtigosScreen';
 import ArtigoFormScreen from '../screens/ArtigoFormScreen';
 import UtilizadoresScreen from '../screens/UtilizadoresScreen';
 import UtilizadorFormScreen from '../screens/UtilizadorFormScreen';
+import EditarCompraScreen from '../screens/EditarCompraScreen';
+import ItemPrevistoFormScreen from '../screens/ItemPrevistoFormScreen';
 
 // Registo central dos ecras que abrem em pilha por cima dos separadores (os separadores estao em Separadores.js).
 // Cada pessoa troca o EcraProvisorioScreen da sua entrada pelo ecra real quando o fundir
@@ -23,12 +25,13 @@ export const ENTRADAS_GESTAO = [
 // Ecras abertos a partir de outros ecras, que nao aparecem em nenhum menu
 export const OUTRAS_ROTAS = [
   { nome: 'ModoCompra', titulo: 'Modo Compra', componente: EcraProvisorioScreen },
-  { nome: 'EditarCompra', titulo: 'Editar compra', componente: EcraProvisorioScreen },
+  { nome: 'EditarCompra', titulo: 'Editar compra', componente: EditarCompraScreen },
   { nome: 'Planeamento', titulo: 'Planeamento de Compras', componente: EcraProvisorioScreen },
   { nome: 'OrcamentoForm', titulo: 'Orçamento', componente: OrcamentoFormScreen },
   { nome: 'TipoArtigoForm', titulo: 'Tipo de artigo', componente: TipoArtigoFormScreen },
   { nome: 'ArtigoForm', titulo: 'Artigo', componente: ArtigoFormScreen },
   { nome: 'UtilizadorForm', titulo: 'Utilizador', componente: UtilizadorFormScreen },
+  { nome: 'ItemPrevistoForm', titulo: 'Item previsto', componente: ItemPrevistoFormScreen },
 ];
 
 export const ROTAS_EMPILHADAS = [...ENTRADAS_GESTAO, ...OUTRAS_ROTAS];
