@@ -9,6 +9,7 @@ import UtilizadoresScreen from '../screens/UtilizadoresScreen';
 import UtilizadorFormScreen from '../screens/UtilizadorFormScreen';
 import EditarCompraScreen from '../screens/EditarCompraScreen';
 import ItemPrevistoFormScreen from '../screens/ItemPrevistoFormScreen';
+import AdquirirItemScreen from '../screens/AdquirirItemScreen';
 
 // Registo central dos ecras que abrem em pilha por cima dos separadores (os separadores estao em Separadores.js).
 // Cada pessoa troca o EcraProvisorioScreen da sua entrada pelo ecra real quando o fundir
@@ -32,6 +33,7 @@ export const OUTRAS_ROTAS = [
   { nome: 'ArtigoForm', titulo: 'Artigo', componente: ArtigoFormScreen },
   { nome: 'UtilizadorForm', titulo: 'Utilizador', componente: UtilizadorFormScreen },
   { nome: 'ItemPrevistoForm', titulo: 'Item previsto', componente: ItemPrevistoFormScreen },
+  { nome: 'AdquirirItem', titulo: 'Item', componente: AdquirirItemScreen },
 ];
 
 export const ROTAS_EMPILHADAS = [...ENTRADAS_GESTAO, ...OUTRAS_ROTAS];
