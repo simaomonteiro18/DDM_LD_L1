@@ -1,12 +1,57 @@
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import {
+  View, Text, Pressable, ScrollView, ActivityIndicator, Alert, StyleSheet,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { useAuth } from '../context/AuthContext';
 import { ENTRADAS_GESTAO } from '../navigation/rotas';
+import { exportarComprasFechadas, soTemCabecalho } from '../api/exportar';
+import { mensagemDeErro } from '../api/client';
 import { cores } from '../tema';
 
-// Separador Mais: utilizador autenticado, ecras de gestao e terminar sessao
+// Grava o CSV na cache da app e abre o menu de partilha do sistema (regra 19)
+async function exportarCsv() {
+  if (!(await Sharing.isAvailableAsync())) {
+    Alert.alert('Exportar', 'A partilha de ficheiros não está disponível neste dispositivo.');
+    return;
+  }
+  const texto = await exportarComprasFechadas();
+  if (soTemCabecalho(texto)) {
+    Alert.alert('Exportar', 'Ainda não tens compras fechadas para exportar.');
+    return;
+  }
+  const ficheiro = new File(Paths.cache, 'compras-fechadas.csv');
+  ficheiro.create({ overwrite: true });
+  await ficheiro.write(texto);
+  await Sharing.shareAsync(ficheiro.uri, {
+    mimeType: 'text/csv',
+    dialogTitle: 'Exportar compras fechadas',
+    UTI: 'public.comma-separated-values-text',
+  });
+}
+
+// Separador Mais: utilizador autenticado, ecras de gestao, exportacao e terminar sessao
 export default function MaisScreen({ navigation }) {
   const { user, sair } = useAuth();
+  const [aExportar, setAExportar] = useState(false);
+
+  async function exportar() {
+    setAExportar(true);
+    try {
+      await exportarCsv();
+    } catch (e) {
+      // Erros do pedido vem do axios; os do ficheiro ou da partilha nao tem resposta
+      const mensagem = e?.response || e?.request
+        ? mensagemDeErro(e, 'Não foi possível exportar as compras fechadas.')
+        : 'Não foi possível gravar ou partilhar o ficheiro CSV.';
+      Alert.alert('Erro', mensagem);
+    } finally {
+      setAExportar(false);
+    }
+  }
+
   return (
     <ScrollView style={s.fundo} contentContainerStyle={s.conteudo}>
       <View style={s.cartaoUtilizador}>
@@ -34,6 +79,26 @@ export default function MaisScreen({ navigation }) {
             <Ionicons name="chevron-forward" size={20} color={cores.textoSecundario} />
           </Pressable>
         ))}
+      </View>
+
+      <Text style={s.seccao}>Dados</Text>
+      <View style={s.lista}>
+        <Pressable
+          style={({ pressed }) => [s.linha, (pressed || aExportar) && s.premido]}
+          onPress={exportar}
+          disabled={aExportar}
+          accessibilityRole="button"
+          accessibilityLabel="Exportar compras fechadas (CSV)"
+          accessibilityState={{ disabled: aExportar, busy: aExportar }}
+        >
+          <Ionicons name="download-outline" size={22} color={cores.primaria} />
+          <Text style={s.linhaTexto}>Exportar compras fechadas (CSV)</Text>
+          {aExportar ? (
+            <ActivityIndicator color={cores.primaria} />
+          ) : (
+            <Ionicons name="chevron-forward" size={20} color={cores.textoSecundario} />
+          )}
+        </Pressable>
       </View>
 
       <Pressable
