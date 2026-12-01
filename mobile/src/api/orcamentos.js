@@ -8,6 +8,12 @@ export async function listarOrcamentos() {
   return res.data;
 }
 
+// Orcamento do mes atual, quanto ja foi gasto e quanto resta (404 se nao houver orcamento)
+export async function obterOrcamentoDisponivel() {
+  const res = await api.get(`${BASE}/disponivel`);
+  return res.data;
+}
+
 export async function criarOrcamento(dados) {
   const res = await api.post(BASE, dados);
   return res.data;

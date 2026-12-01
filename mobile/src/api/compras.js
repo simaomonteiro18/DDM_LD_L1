@@ -39,6 +39,14 @@ export async function adicionarItemPrevisto(idCompra, { idArtigo, quantidadePrev
   return res.data;
 }
 
+// Um nao previsto entra ja adquirido; observacoes e opcional
+export async function adicionarItemNaoPrevisto(idCompra, { idArtigo, quantidadeAdquirida, precoUnitario, observacoes }) {
+  const res = await api.post(`${BASE}/${idCompra}/itens/nao-previstos`, {
+    idArtigo, quantidadeAdquirida, precoUnitario, observacoes,
+  });
+  return res.data;
+}
+
 // O PUT substitui o item todo: num previsto ja adquirido e preciso reenviar
 // quantidadeAdquirida e precoUnitario, senao volta a ficar por adquirir
 export async function atualizarItem(idCompra, idItem, dados) {
