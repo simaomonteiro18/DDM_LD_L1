@@ -9,6 +9,7 @@ import UtilizadoresScreen from '../screens/UtilizadoresScreen';
 import UtilizadorFormScreen from '../screens/UtilizadorFormScreen';
 import EditarCompraScreen from '../screens/EditarCompraScreen';
 import ItemPrevistoFormScreen from '../screens/ItemPrevistoFormScreen';
+import ModoCompraScreen from '../screens/ModoCompraScreen';
 import AdquirirItemScreen from '../screens/AdquirirItemScreen';
 import ItemNaoPrevistoFormScreen from '../screens/ItemNaoPrevistoFormScreen';
 
@@ -26,7 +27,7 @@ export const ENTRADAS_GESTAO = [
 
 // Ecras abertos a partir de outros ecras, que nao aparecem em nenhum menu
 export const OUTRAS_ROTAS = [
-  { nome: 'ModoCompra', titulo: 'Modo Compra', componente: EcraProvisorioScreen },
+  { nome: 'ModoCompra', titulo: 'Modo Compra', componente: ModoCompraScreen },
   { nome: 'EditarCompra', titulo: 'Editar compra', componente: EditarCompraScreen },
   { nome: 'Planeamento', titulo: 'Planeamento de Compras', componente: EcraProvisorioScreen },
   { nome: 'OrcamentoForm', titulo: 'Orçamento', componente: OrcamentoFormScreen },
