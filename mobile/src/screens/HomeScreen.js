@@ -72,9 +72,14 @@ export default function HomeScreen({ navigation }) {
         <Text style={s.ola}>Olá, {primeiroNome}</Text>
         <Text style={s.tituloApp}>iShopping</Text>
       </View>
-      <View style={s.avatar} accessibilityLabel={`Utilizador ${nome}`}>
+      <Pressable
+        style={({ pressed }) => [s.avatar, pressed && s.premido]}
+        onPress={() => navigation.navigate('Mais')}
+        accessibilityRole="button"
+        accessibilityLabel="Abrir perfil"
+      >
         <Text style={s.avatarTexto}>{inicial}</Text>
-      </View>
+      </Pressable>
     </View>
   );
 

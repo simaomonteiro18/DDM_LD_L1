@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../screens/HomeScreen';
 import ComprasScreen from '../screens/ComprasScreen';
@@ -32,12 +33,18 @@ function IconeSeparador({ icone, focused }) {
 }
 
 export default function Separadores() {
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={{
         tabBarActiveTintColor: cores.primaria,
         tabBarInactiveTintColor: cores.textoSecundario,
-        tabBarStyle: { backgroundColor: cores.cartao, borderTopColor: cores.bordaSuave },
+        tabBarStyle: {
+          backgroundColor: cores.cartao,
+          borderTopColor: cores.bordaSuave,
+          height: 64 + insets.bottom,
+          paddingBottom: insets.bottom + 6,
+        },
         tabBarItemStyle: { paddingTop: 6 },
         headerStyle: { backgroundColor: cores.cartao },
         headerTitleStyle: { color: cores.texto, fontWeight: '700' },
