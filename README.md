@@ -37,8 +37,13 @@ Previstas para o projeto:
 
 Estado atual:
 
-- **Backend:** API com login, utilizadores, tipos de artigo, artigos, orçamentos, compras (com fecho) e itens de compra previstos e não previstos. A documentação dos endpoints está em [`docs/api.md`](docs/api.md).
-- **App móvel:** ecrã de login ligado à API, ecrã para configurar o endereço do servidor e ecrã inicial.
+- **Backend:** completo, com todos os endpoints de que a app precisa. A documentação dos endpoints está em [`docs/api.md`](docs/api.md).
+- **App móvel:** completa, com todos os formulários do enunciado: login, principal, tipos de artigo, artigos, orçamentos, utilizadores, planeamento de compras, criação e edição de compras, modo Compra, estatísticas com sugestões e exportação para CSV.
+
+Funcionalidades extra:
+
+- **Imagens dos artigos:** cada artigo pode ter uma imagem, mostrada na lista de artigos e no modo Compra; as imagens dos artigos de exemplo são servidas pelo próprio backend.
+- **Repetir compra:** numa compra fechada, o botão "Repetir compra" cria uma compra nova, aberta, com os mesmos artigos, sem alterar a compra fechada.
 
 ## Tecnologias
 
@@ -60,6 +65,7 @@ mobile/              app móvel em React Native com Expo
 mobile/.env.example  modelo do .env.local da app (endereço da API por omissão)
 docker-compose.yml   contentor do PostgreSQL
 .env.example         modelo do ficheiro de configuração .env
+readme.txt           instruções resumidas para a entrega
 ```
 
 ## Pré-requisitos
@@ -111,7 +117,7 @@ docker compose up -d
 Na primeira vez, isto descarrega a imagem `postgres:16`, cria o contentor `ishopping-db` e corre automaticamente:
 
 - `db/schema.sql`, que cria as 8 tabelas: `utilizador`, `tipo_artigo`, `artigo`, `orcamento`, `compra`, `item_compra`, `item_compra_previsto` e `item_compra_nao_previsto`;
-- `db/seed.sql`, que cria dados de exemplo: 6 tipos de artigo (Mercearia, Laticínios, Frutas e Legumes, Carne e Peixe, Limpeza, Higiene) e 15 artigos.
+- `db/seed.sql`, que cria dados de exemplo: 6 tipos de artigo (Mercearia, Laticínios, Frutas e Legumes, Carne e Peixe, Limpeza, Higiene) e 40 artigos, cada um com imagem servida pelo backend.
 
 O seed não cria utilizadores. O primeiro utilizador é criado pelo backend (ver [Backend](#backend)).
 
@@ -237,7 +243,7 @@ O `.env.local` não vai para o Git (está no `mobile/.gitignore`), por isso cada
 
 **b) Ecrã "Servidor", dentro da app**
 
-No fundo do ecrã de login aparece `Servidor:` com o endereço atual e a opção **Alterar**, que abre o ecrã "Servidor". Lá:
+No fundo do ecrã de login aparece o botão **Configurar servidor**, com o endereço atual por baixo, que abre o ecrã "Servidor". Lá:
 
 - escreve o endereço no campo **Endereço do servidor**. Também aceita só `192.168.1.50:8080`: a app acrescenta o `http://` e retira um `/` ou `/api` final;
 - **Testar ligação** confirma se o backend responde nesse endereço;
@@ -296,7 +302,7 @@ O backend não consegue entrar na base de dados. As causas mais comuns:
 A app não chegou ao backend. Verifica, por esta ordem:
 
 1. **O backend está a correr.** No PC, `http://localhost:8080/actuator/health` deve responder `{"status":"UP"}`.
-2. **O endereço está certo.** No login, vê o endereço em `Servidor:`. Tem de ter o IPv4 atual do PC (`ipconfig`) e a porta 8080, por exemplo `http://192.168.1.50:8080`. Se estiver errado, corrige-o em **Alterar** e usa **Testar ligação** (ver [Configurar o endereço da API](#1-configurar-o-endereço-da-api)).
+2. **O endereço está certo.** No login, vê o endereço por baixo de **Configurar servidor**. Tem de ter o IPv4 atual do PC (`ipconfig`) e a porta 8080, por exemplo `http://192.168.1.50:8080`. Se estiver errado, corrige-o em **Configurar servidor** e usa **Testar ligação** (ver [Configurar o endereço da API](#1-configurar-o-endereço-da-api)).
 3. **Estão na mesma rede.** O telemóvel tem de estar no mesmo Wi-Fi que o PC, e não nos dados móveis. Algumas redes, como as de escolas, impedem os dispositivos de comunicarem entre si; nesse caso, liga o PC ao hotspot do telemóvel.
 4. **A firewall do Windows não bloqueia a porta 8080.** Para testar, abre no browser do telemóvel `http://IP-DO-PC:8080/actuator/health`. Se não responder, permite a porta 8080. Na primeira vez que o Java pede acesso à rede, o Windows mostra um aviso; aceita para redes privadas. Também podes criar a regra numa PowerShell aberta como administrador:
 
