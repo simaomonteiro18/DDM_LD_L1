@@ -6,7 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { listarOrcamentos, apagarOrcamento } from '../api/orcamentos';
 import { mensagemDeErro } from '../api/client';
 import { nomeDoMes, formatarEuro } from '../utils/formatar';
-import { cores } from '../tema';
+import { cores, sombra } from '../tema';
 
 export default function OrcamentosScreen({ navigation }) {
   const [orcamentos, setOrcamentos] = useState([]);
@@ -73,7 +73,7 @@ export default function OrcamentosScreen({ navigation }) {
       <FlatList
         data={orcamentos}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ gap: 10, paddingBottom: 24 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: 24, paddingTop: 2 }}
         refreshControl={
           <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} />
         }
@@ -104,20 +104,20 @@ export default function OrcamentosScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  ecra: { flex: 1, padding: 16, backgroundColor: cores.fundo },
+  ecra: { flex: 1, paddingHorizontal: 20, paddingTop: 24, backgroundColor: cores.fundo },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.fundo },
   botaoNovo: {
-    height: 52, borderRadius: 14, backgroundColor: cores.primaria,
+    height: 52, borderRadius: 16, backgroundColor: cores.primaria,
     alignItems: 'center', justifyContent: 'center', marginBottom: 16,
   },
   botaoNovoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 10, marginBottom: 16 },
+  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 12, marginBottom: 16, overflow: 'hidden' },
   vazio: { textAlign: 'center', color: cores.textoSecundario, marginTop: 40, fontSize: 15 },
   cartao: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: cores.cartao,
-    borderWidth: 1, borderColor: cores.bordaSuave, borderRadius: 14, paddingRight: 8,
+    borderRadius: 20, paddingRight: 8, ...sombra,
   },
-  cartaoInfo: { flex: 1, paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
+  cartaoInfo: { flex: 1, paddingVertical: 16, paddingHorizontal: 16, gap: 4 },
   mes: { fontSize: 16, fontWeight: '700', color: cores.texto },
   valor: { fontSize: 15, color: cores.textoSecundario },
   botaoApagar: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },

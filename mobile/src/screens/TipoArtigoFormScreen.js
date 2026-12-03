@@ -68,10 +68,10 @@ const s = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   label: { fontSize: 14, fontWeight: '700', marginBottom: 8, color: cores.texto },
   input: {
-    height: 52, borderWidth: 1.5, borderColor: cores.borda, borderRadius: 12,
+    height: 52, borderWidth: 1.5, borderColor: cores.borda, borderRadius: 14,
     paddingHorizontal: 16, fontSize: 16, backgroundColor: cores.cartao,
   },
-  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 10 },
-  botao: { height: 54, borderRadius: 14, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },
+  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 12, overflow: 'hidden' },
+  botao: { height: 54, borderRadius: 16, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },
   botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
