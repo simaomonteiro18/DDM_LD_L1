@@ -22,7 +22,7 @@ Documentação dos endpoints do backend, para a construção dos ecrãs da aplic
 
 - **URL base:** `http://IP:8080/api`, em que `IP` é o endereço da máquina onde corre o backend. No telemóvel ou no emulador não se pode usar `localhost`.
 - **Formato:** pedidos e respostas em JSON. Os pedidos com corpo levam o cabeçalho `Content-Type: application/json`.
-- **Autenticação:** todos os endpoints exigem um token, exceto `POST /api/auth/login`. O token obtém-se no login e envia-se em todos os pedidos seguintes:
+- **Autenticação:** todos os endpoints exigem um token, exceto `POST /api/auth/login` e as imagens dos artigos em `GET /imagens/**` (ver [Artigos](#6-artigos)). O token obtém-se no login e envia-se em todos os pedidos seguintes:
 
   ```
   Authorization: Bearer TOKEN
@@ -298,6 +298,11 @@ Objeto artigo na resposta:
 | `id` | número | |
 | `nome` | string | |
 | `tipo` | objeto | Tipo de artigo: `id`, `nome` |
+| `imagemUrl` | string ou `null` | Imagem do artigo: um URL externo (`http://` ou `https://`) ou um caminho do próprio backend (`/imagens/...`); `null` se não tiver imagem |
+
+Os itens das compras trazem o artigo neste formato, por isso também incluem a `imagemUrl`.
+
+**Imagens servidas pelo backend:** as imagens dos artigos do seed estão em `backend/src/main/resources/static/imagens/artigos/` e são servidas na raiz do servidor, fora de `/api`, sem token. Um caminho `/imagens/artigos/arroz.jpg` corresponde a `http://IP:8080/imagens/artigos/arroz.jpg`. A app junta o endereço do servidor aos caminhos começados por `/`.
 
 ### `GET /api/artigos`
 
@@ -312,8 +317,14 @@ GET /api/artigos?idTipoArtigo=1
 
 200 OK
 [
-  { "id": 1, "nome": "Arroz", "tipo": { "id": 1, "nome": "Mercearia" } },
-  { "id": 3, "nome": "Azeite", "tipo": { "id": 1, "nome": "Mercearia" } }
+  {
+    "id": 1, "nome": "Arroz", "tipo": { "id": 1, "nome": "Mercearia" },
+    "imagemUrl": "/imagens/artigos/arroz.jpg"
+  },
+  {
+    "id": 3, "nome": "Azeite", "tipo": { "id": 1, "nome": "Mercearia" },
+    "imagemUrl": "/imagens/artigos/azeite.jpg"
+  }
 ]
 ```
 
@@ -333,36 +344,37 @@ Cria um artigo.
 |---|---|---|---|
 | `nome` | string | sim | `"O nome é obrigatório."`; `"O nome não pode ter mais de 100 caracteres."`; único dentro do mesmo tipo, sem distinguir maiúsculas (409). |
 | `idTipoArtigo` | número inteiro | sim | `"O tipo de artigo é obrigatório."`; tem de existir (404). |
+| `imagemUrl` | string | não | `"O URL da imagem tem de começar por http://, https:// ou /imagens/."` (sem espaços); `"O URL da imagem não pode ter mais de 500 caracteres."`. Texto vazio ou só com espaços fica `null`. |
 
 **Códigos:** 201 (com `Location`), 400, 404 `"O tipo de artigo não existe."`, 409 `"Já existe um artigo com este nome neste tipo de artigo."`
 
 ```json
 POST /api/artigos
-{ "nome": "Leite", "idTipoArtigo": 1 }
+{ "nome": "Leite", "idTipoArtigo": 1, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ```json
 201 Created
 Location: http://IP:8080/api/artigos/16
-{ "id": 16, "nome": "Leite", "tipo": { "id": 1, "nome": "Mercearia" } }
+{ "id": 16, "nome": "Leite", "tipo": { "id": 1, "nome": "Mercearia" }, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ### `PUT /api/artigos/{id}`
 
-Altera o nome e o tipo de um artigo.
+Altera o nome, o tipo e a imagem de um artigo.
 
-**Pedido:** igual ao `POST`. Mudar de tipo verifica a unicidade do nome no tipo de destino.
+**Pedido:** igual ao `POST`. Mudar de tipo verifica a unicidade do nome no tipo de destino. Um pedido sem `imagemUrl` (ou com `null` ou texto vazio) retira a imagem ao artigo.
 
 **Códigos:** 200, 400, 404 (`"O artigo não existe."` ou `"O tipo de artigo não existe."`), 409 `"Já existe um artigo com este nome neste tipo de artigo."`
 
 ```json
 PUT /api/artigos/16
-{ "nome": "Leite meio-gordo", "idTipoArtigo": 1 }
+{ "nome": "Leite meio-gordo", "idTipoArtigo": 1, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ```json
 200 OK
-{ "id": 16, "nome": "Leite meio-gordo", "tipo": { "id": 1, "nome": "Mercearia" } }
+{ "id": 16, "nome": "Leite meio-gordo", "tipo": { "id": 1, "nome": "Mercearia" }, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ### `DELETE /api/artigos/{id}`
@@ -671,6 +683,40 @@ POST /api/compras/5/fechar
   "dataAlterado": "2026-11-12T13:40:02.104512Z",
   "fechadaPor": { "id": 1, "nome": "Ana Silva", "username": "ana.silva" },
   "dataFechada": "2026-11-12T18:05:41.230001Z",
+  "totalItensPrevistos": 1
+}
+```
+
+### `POST /api/compras/{id}/repetir`
+
+Cria uma compra nova, aberta, com a mesma lista de uma compra fechada. Não tem corpo. A compra original não é alterada.
+
+- O nome é `"<nome original> (repetida)"`; se passar dos 100 caracteres, o nome original é cortado para caber.
+- `criadoPor` e `alteradoPor` são o utilizador autenticado, com as datas atuais.
+- Cada item da compra original passa a item previsto da compra nova, sem quantidade adquirida nem preço:
+  - item previsto: mesmo artigo e mesma `quantidadePrevista`;
+  - item não previsto: mesmo artigo, com a `quantidadeAdquirida` como `quantidadePrevista`.
+- Se o mesmo artigo aparecer mais de uma vez, fica um só item com as quantidades somadas.
+
+**Códigos:** 201 (com `Location` da compra nova), 400, 404 `"A compra não existe."`, 409 `"Só é possível repetir uma compra fechada."`
+
+```json
+POST /api/compras/5/repetir
+```
+
+```json
+201 Created
+Location: http://IP:8080/api/compras/8
+{
+  "id": 8,
+  "nome": "Compras de sábado (repetida)",
+  "fechada": false,
+  "criadoPor": { "id": 1, "nome": "Ana Silva", "username": "ana.silva" },
+  "dataCriacao": "2026-11-19T10:12:03.511204Z",
+  "alteradoPor": { "id": 1, "nome": "Ana Silva", "username": "ana.silva" },
+  "dataAlterado": "2026-11-19T10:12:03.511371Z",
+  "fechadaPor": null,
+  "dataFechada": null,
   "totalItensPrevistos": 1
 }
 ```

@@ -167,6 +167,50 @@ class ArtigoApiTest {
     }
 
     @Test
+    void criarComImagemDevolveAImagem() throws Exception {
+        when(tipoArtigoRepository.findById(2)).thenReturn(Optional.of(mercearia));
+        when(artigoRepository.findByIdTipoArtigoAndNomeIgnoreCase(2, "Arroz")).thenReturn(Optional.empty());
+        when(artigoRepository.saveAndFlush(any(Artigo.class))).thenAnswer(pedido -> {
+            Artigo guardado = pedido.getArgument(0);
+            ReflectionTestUtils.setField(guardado, "id", 5);
+            return guardado;
+        });
+
+        criar("{\"nome\":\"Arroz\",\"idTipoArtigo\":2,\"imagemUrl\":\"https://exemplo.pt/arroz.jpg\"}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.imagemUrl").value("https://exemplo.pt/arroz.jpg"));
+    }
+
+    @Test
+    void criarComImagemDoBackendEhAceite() throws Exception {
+        when(tipoArtigoRepository.findById(2)).thenReturn(Optional.of(mercearia));
+        when(artigoRepository.findByIdTipoArtigoAndNomeIgnoreCase(2, "Arroz")).thenReturn(Optional.empty());
+        when(artigoRepository.saveAndFlush(any(Artigo.class))).thenAnswer(pedido -> {
+            Artigo guardado = pedido.getArgument(0);
+            ReflectionTestUtils.setField(guardado, "id", 5);
+            return guardado;
+        });
+
+        criar("{\"nome\":\"Arroz\",\"idTipoArtigo\":2,\"imagemUrl\":\"/imagens/artigos/arroz.jpg\"}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.imagemUrl").value("/imagens/artigos/arroz.jpg"));
+    }
+
+    @Test
+    void criarComImagemSemHttpDa400() throws Exception {
+        criar("{\"nome\":\"Arroz\",\"idTipoArtigo\":2,\"imagemUrl\":\"exemplo.pt/arroz.jpg\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value("O URL da imagem tem de começar por http://, https:// ou /imagens/."));
+    }
+
+    @Test
+    void imagemDoSeedResponde200SemToken() throws Exception {
+        mockMvc.perform(get("/imagens/artigos/arroz.jpg"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/jpeg"));
+    }
+
+    @Test
     void criarComDadosEmFaltaDa400ComMensagensEmPortugues() throws Exception {
         criar("{}")
                 .andExpect(status().isBadRequest())

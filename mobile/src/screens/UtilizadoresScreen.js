@@ -2,13 +2,15 @@ import { useCallback, useState } from 'react';
 import {
   View, Text, FlatList, Pressable, ActivityIndicator, Alert, RefreshControl, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { listarUtilizadores, apagarUtilizador } from '../api/utilizadores';
 import { mensagemDeErro } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { cores } from '../tema';
+import { cores, sombra } from '../tema';
 
 export default function UtilizadoresScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [utilizadores, setUtilizadores] = useState([]);
   const [aCarregar, setACarregar] = useState(true);
@@ -74,7 +76,7 @@ export default function UtilizadoresScreen({ navigation }) {
       <FlatList
         data={utilizadores}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ gap: 10, paddingBottom: 24 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 24, paddingTop: 2 }}
         refreshControl={
           <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} />
         }
@@ -111,20 +113,20 @@ export default function UtilizadoresScreen({ navigation }) {
 }
 
 const s = StyleSheet.create({
-  ecra: { flex: 1, padding: 16, backgroundColor: cores.fundo },
+  ecra: { flex: 1, paddingHorizontal: 20, paddingTop: 24, backgroundColor: cores.fundo },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.fundo },
   botaoNovo: {
-    height: 52, borderRadius: 14, backgroundColor: cores.primaria,
+    height: 52, borderRadius: 16, backgroundColor: cores.primaria,
     alignItems: 'center', justifyContent: 'center', marginBottom: 16,
   },
   botaoNovoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 10, marginBottom: 16 },
+  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 12, marginBottom: 16, overflow: 'hidden' },
   vazio: { textAlign: 'center', color: cores.textoSecundario, marginTop: 40, fontSize: 15 },
   cartao: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: cores.cartao,
-    borderWidth: 1, borderColor: cores.bordaSuave, borderRadius: 14, paddingRight: 8,
+    borderRadius: 20, paddingRight: 8, ...sombra,
   },
-  cartaoInfo: { flex: 1, paddingVertical: 14, paddingHorizontal: 16, gap: 2 },
+  cartaoInfo: { flex: 1, paddingVertical: 16, paddingHorizontal: 16, gap: 2 },
   nome: { fontSize: 16, fontWeight: '700', color: cores.texto },
   username: { fontSize: 14, color: cores.textoSecundario },
   botaoApagar: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },

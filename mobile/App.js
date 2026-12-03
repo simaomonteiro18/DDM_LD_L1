@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -51,19 +52,20 @@ export default function App() {
     });
   }, []);
 
-  if (!pronto) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
+  // O SafeAreaProvider da as margens da barra do sistema a toda a app, incluindo o ecra de carregamento
   return (
-    <AuthProvider>
-      <NavigationContainer>
-        <Routes />
-      </NavigationContainer>
-    </AuthProvider>
+    <SafeAreaProvider>
+      {pronto ? (
+        <AuthProvider>
+          <NavigationContainer>
+            <Routes />
+          </NavigationContainer>
+        </AuthProvider>
+      ) : (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="large" />
+        </View>
+      )}
+    </SafeAreaProvider>
   );
 }

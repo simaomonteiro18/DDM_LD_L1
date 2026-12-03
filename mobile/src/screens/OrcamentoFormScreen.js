@@ -2,12 +2,14 @@ import { useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { criarOrcamento, atualizarOrcamento } from '../api/orcamentos';
 import { mensagemDeErro } from '../api/client';
 import { MESES, formatarDataHora, nomeUtilizador } from '../utils/formatar';
 import { cores } from '../tema';
 
 export default function OrcamentoFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   // Se vier um orçamento nos parâmetros, estamos a editar; senão, a criar
   const existente = route.params?.orcamento;
   const hoje = new Date();
@@ -57,7 +59,7 @@ export default function OrcamentoFormScreen({ navigation, route }) {
   const alteradoPor = nomeUtilizador(existente?.alteradoPor);
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <View>
         <Text style={s.label}>Ano</Text>
         <TextInput
@@ -126,20 +128,20 @@ const s = StyleSheet.create({
   ecra: { flex: 1, backgroundColor: cores.fundo },
   label: { fontSize: 14, fontWeight: '700', marginBottom: 8, color: cores.texto },
   input: {
-    height: 52, borderWidth: 1.5, borderColor: cores.borda, borderRadius: 12,
+    height: 52, borderWidth: 1.5, borderColor: cores.borda, borderRadius: 14,
     paddingHorizontal: 16, fontSize: 16, backgroundColor: cores.cartao,
   },
   grelhaMeses: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mes: {
-    width: '23%', height: 46, borderRadius: 10, borderWidth: 1.5, borderColor: cores.borda,
+    width: '23%', height: 46, borderRadius: 14, borderWidth: 1.5, borderColor: cores.borda,
     backgroundColor: cores.cartao, alignItems: 'center', justifyContent: 'center',
   },
-  mesSelecionado: { backgroundColor: cores.texto, borderColor: cores.texto },
+  mesSelecionado: { backgroundColor: cores.primaria, borderColor: cores.primaria },
   mesTexto: { fontSize: 14, fontWeight: '700', color: cores.texto },
   mesTextoSelecionado: { color: '#fff' },
-  info: { backgroundColor: '#ECEDEA', borderRadius: 12, padding: 12, gap: 4 },
-  infoTexto: { fontSize: 13, color: '#4A524D' },
-  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 10 },
-  botao: { height: 54, borderRadius: 14, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },
+  info: { backgroundColor: cores.bordaSuave, borderRadius: 14, padding: 12, gap: 4 },
+  infoTexto: { fontSize: 13, color: '#334155' },
+  erro: { color: cores.erro, backgroundColor: cores.erroSuave, padding: 12, borderRadius: 12, overflow: 'hidden' },
+  botao: { height: 54, borderRadius: 16, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },
   botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

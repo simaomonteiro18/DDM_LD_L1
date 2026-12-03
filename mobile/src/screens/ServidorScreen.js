@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import axios from 'axios';
 import { definirServidor, obterServidor } from '../api/client';
 import { URL_PADRAO, normalizarUrl, urlValido, guardarUrl, reporUrl } from '../config/servidor';
 import { cores } from '../tema';
 
 export default function ServidorScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [url, setUrl] = useState(obterServidor());
   const [mensagem, setMensagem] = useState(null); // { tipo: 'ok' | 'erro', texto }
   const [aTestar, setATestar] = useState(false);
@@ -68,7 +70,7 @@ export default function ServidorScreen({ navigation }) {
   }
 
   return (
-    <View style={s.ecra}>
+    <View style={[s.ecra, { paddingBottom: insets.bottom + 20 }]}>
       <Text style={s.explicacao}>
         Endereço do computador onde está a correr o backend. Muda sempre que trocas de rede (vê o IP com "ipconfig").
       </Text>
@@ -109,18 +111,18 @@ const s = StyleSheet.create({
   explicacao: { fontSize: 14, lineHeight: 20, color: cores.textoSecundario, marginBottom: 20 },
   label: { fontSize: 14, fontWeight: '700', marginBottom: 6, color: cores.texto },
   input: {
-    height: 52, borderWidth: 1.5, borderColor: cores.borda, borderRadius: 12,
+    height: 52, borderWidth: 1.5, borderColor: cores.borda, borderRadius: 14,
     paddingHorizontal: 16, fontSize: 16, backgroundColor: cores.cartao, marginBottom: 16,
   },
-  mensagem: { padding: 12, borderRadius: 10, marginBottom: 16 },
+  mensagem: { padding: 12, borderRadius: 12, marginBottom: 16, overflow: 'hidden' },
   ok: { color: cores.primaria, backgroundColor: cores.primariaSuave },
   erro: { color: cores.erro, backgroundColor: cores.erroSuave },
   linha: { flexDirection: 'row', gap: 10 },
-  botao: { flex: 1, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  botao: { flex: 1, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   primario: { backgroundColor: cores.primaria },
-  secundario: { borderWidth: 1.5, borderColor: cores.borda, backgroundColor: cores.cartao },
+  secundario: { backgroundColor: cores.primariaSuave },
   textoPrimario: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  textoSecundario: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+  textoSecundario: { color: cores.primaria, fontSize: 15, fontWeight: '700' },
   repor: { marginTop: 20, alignSelf: 'center', padding: 12 },
-  reporTexto: { color: cores.textoSecundario, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
+  reporTexto: { color: cores.primaria, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
 });
