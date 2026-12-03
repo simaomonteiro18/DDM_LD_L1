@@ -14,7 +14,8 @@ public record ArtigoCriarPedido(
         Integer idTipoArtigo,
 
         @Size(max = 500, message = "O URL da imagem não pode ter mais de 500 caracteres.")
-        @Pattern(regexp = "(?i)(https?://\\S+)?", message = "O URL da imagem tem de começar por http:// ou https://.")
+        @Pattern(regexp = "(?i)(https?://\\S+|/imagens/\\S+)?",
+                message = "O URL da imagem tem de começar por http://, https:// ou /imagens/.")
         String imagemUrl) {
 
     public ArtigoCriarPedido {
