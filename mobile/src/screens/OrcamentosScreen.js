@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import {
   View, Text, FlatList, Pressable, ActivityIndicator, Alert, RefreshControl, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { listarOrcamentos, apagarOrcamento } from '../api/orcamentos';
 import { mensagemDeErro } from '../api/client';
@@ -9,6 +10,7 @@ import { nomeDoMes, formatarEuro } from '../utils/formatar';
 import { cores, sombra } from '../tema';
 
 export default function OrcamentosScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [orcamentos, setOrcamentos] = useState([]);
   const [aCarregar, setACarregar] = useState(true);
   const [aAtualizar, setAAtualizar] = useState(false);
@@ -73,7 +75,7 @@ export default function OrcamentosScreen({ navigation }) {
       <FlatList
         data={orcamentos}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ gap: 12, paddingBottom: 24, paddingTop: 2 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 24, paddingTop: 2 }}
         refreshControl={
           <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} />
         }

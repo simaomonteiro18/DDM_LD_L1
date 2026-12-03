@@ -2,11 +2,13 @@ import { useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { criarTipoArtigo, atualizarTipoArtigo } from '../api/tiposArtigo';
 import { mensagemDeErro } from '../api/client';
 import { cores } from '../tema';
 
 export default function TipoArtigoFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   // Se vier um tipo nos parâmetros, estamos a editar; senão, a criar
   const existente = route.params?.tipo;
 
@@ -43,7 +45,7 @@ export default function TipoArtigoFormScreen({ navigation, route }) {
   }
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <View>
         <Text style={s.label}>Nome</Text>
         <TextInput

@@ -2,12 +2,14 @@ import { useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { criarUtilizador, atualizarUtilizador } from '../api/utilizadores';
 import { mensagemDeErro } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { cores } from '../tema';
 
 export default function UtilizadorFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   // Se vier um utilizador nos parametros, estamos a editar; senao, a criar
   const existente = route.params?.utilizador;
   const { user, atualizarUser } = useAuth();
@@ -68,7 +70,7 @@ export default function UtilizadorFormScreen({ navigation, route }) {
   }
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <View>
         <Text style={s.label}>Nome</Text>
         <TextInput

@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, Pressable, ActivityIndicator, Alert, RefreshControl, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   obterCompra, listarItens, apagarItem, fecharCompra,
@@ -19,6 +20,7 @@ function centimos(item) {
 
 // Formulario h: fazer a compra, marcar os itens adquiridos e fechar (regras 13 a 18)
 export default function ModoCompraScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { idCompra, detalhe } = route.params ?? {};
 
   const [compra, setCompra] = useState(null);
@@ -175,7 +177,7 @@ export default function ModoCompraScreen({ navigation, route }) {
   return (
     <ScrollView
       style={s.ecra}
-      contentContainerStyle={s.conteudo}
+      contentContainerStyle={[s.conteudo, { paddingBottom: insets.bottom + 32 }]}
       refreshControl={
         <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} colors={[cores.primaria]} />
       }

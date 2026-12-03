@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert, RefreshControl, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   obterCompra, criarCompra, atualizarCompra, listarItens, apagarItem,
@@ -13,6 +14,7 @@ import { cores } from '../tema';
 // Formulario g: criar e alterar uma compra planeada e os seus itens previstos.
 // Modos: sem idCompra cria; compra aberta edita; compra fechada so mostra.
 export default function EditarCompraScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { idCompra, detalhe } = route.params ?? {};
 
   const [compra, setCompra] = useState(null);
@@ -149,7 +151,7 @@ export default function EditarCompraScreen({ navigation, route }) {
   return (
     <ScrollView
       style={s.ecra}
-      contentContainerStyle={{ padding: 20, gap: 18 }}
+      contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }}
       keyboardShouldPersistTaps="handled"
       refreshControl={idCompra ? (
         <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} />

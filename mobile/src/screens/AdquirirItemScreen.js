@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { atualizarItem } from '../api/compras';
 import { mensagemDeErro } from '../api/client';
 import {
@@ -11,6 +12,7 @@ import { cores } from '../tema';
 
 // Modo Compra: indicar a quantidade adquirida e o preco de um item previsto (regra 13)
 export default function AdquirirItemScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { idCompra, item } = route.params ?? {};
   const adquirido = item?.quantidadeAdquirida != null;
 
@@ -71,7 +73,7 @@ export default function AdquirirItemScreen({ navigation, route }) {
   }
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <View style={s.cartao}>
         <Text style={s.nome}>{item.artigo?.nome}</Text>
         {item.artigo?.tipo?.nome ? <Text style={s.detalhe}>{item.artigo.tipo.nome}</Text> : null}

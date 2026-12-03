@@ -2,12 +2,14 @@ import { useCallback, useState } from 'react';
 import {
   View, Text, FlatList, Pressable, ActivityIndicator, Alert, RefreshControl, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { listarTiposArtigo, apagarTipoArtigo } from '../api/tiposArtigo';
 import { mensagemDeErro } from '../api/client';
 import { cores, sombra } from '../tema';
 
 export default function TiposArtigoScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [tipos, setTipos] = useState([]);
   const [aCarregar, setACarregar] = useState(true);
   const [aAtualizar, setAAtualizar] = useState(false);
@@ -72,7 +74,7 @@ export default function TiposArtigoScreen({ navigation }) {
       <FlatList
         data={tipos}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ gap: 12, paddingBottom: 24, paddingTop: 2 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 24, paddingTop: 2 }}
         refreshControl={
           <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} />
         }
