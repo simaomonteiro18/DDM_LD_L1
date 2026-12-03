@@ -23,9 +23,10 @@ export async function apagarArtigo(id) {
   await api.delete(`${BASE}/${id}`);
 }
 
-// Corpo enviado ao backend: o campo do tipo chama-se idTipoArtigo (ArtigoCriarPedido / ArtigoAtualizarPedido)
-function corpo({ nome, tipoId }) {
-  return { nome, idTipoArtigo: tipoId };
+// Corpo enviado ao backend: o campo do tipo chama-se idTipoArtigo (ArtigoCriarPedido / ArtigoAtualizarPedido).
+// A imagem vai sempre, porque no PUT a falta dela apaga a que existia.
+function corpo({ nome, tipoId, imagemUrl }) {
+  return { nome, idTipoArtigo: tipoId, imagemUrl: imagemUrl || null };
 }
 
 // O tipo pode vir como id solto ou como objeto aninhado, conforme a resposta do backend

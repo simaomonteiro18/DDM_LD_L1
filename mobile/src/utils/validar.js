@@ -21,4 +21,10 @@ export function precoParaTexto(valor) {
 }
 
 export const ERRO_QUANTIDADE_ADQUIRIDA = 'A quantidade adquirida tem de ser um número inteiro maior que zero.';
+// URL da imagem de um artigo: vazio ou a comecar por http:// ou https://, sem espacos (igual ao backend)
+export function urlImagemValido(texto) {
+  return /^(https?:\/\/\S+)?$/i.test(String(texto ?? '').trim());
+}
+
+export const ERRO_URL_IMAGEM = 'O URL da imagem tem de começar por http:// ou https://.';
 export const ERRO_PRECO = 'Indica um preço unitário válido, não negativo, com no máximo 8 algarismos inteiros e 2 casas decimais (ex.: 1,99).';
