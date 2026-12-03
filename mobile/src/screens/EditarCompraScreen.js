@@ -5,7 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  obterCompra, criarCompra, atualizarCompra, listarItens, apagarItem,
+  obterCompra, criarCompra, atualizarCompra, listarItens, apagarItem, repetirCompra,
 } from '../api/compras';
 import { mensagemDeErro } from '../api/client';
 import { formatarDataHora, formatarEuro, nomeUtilizador } from '../utils/formatar';
@@ -26,6 +26,7 @@ export default function EditarCompraScreen({ navigation, route }) {
   const [erro, setErro] = useState('');
   const [aGuardar, setAGuardar] = useState(false);
   const [aApagar, setAApagar] = useState(null); // id do item a apagar
+  const [aRepetir, setARepetir] = useState(false);
   // Nome vindo do servidor, para nao apagar o que o utilizador esta a escrever ao recarregar
   const nomeServidor = useRef(null);
 
@@ -91,6 +92,30 @@ export default function EditarCompraScreen({ navigation, route }) {
       setErro(tratarErro(e, 'Não foi possível guardar a compra.'));
     } finally {
       setAGuardar(false);
+    }
+  }
+
+  function confirmarRepetir() {
+    Alert.alert(
+      'Repetir compra',
+      'Criar uma compra nova com os mesmos artigos?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Repetir', onPress: repetir },
+      ],
+    );
+  }
+
+  // A compra fechada fica igual; abre-se a compra nova em modo editar
+  async function repetir() {
+    setErro('');
+    setARepetir(true);
+    try {
+      const novaCompra = await repetirCompra(idCompra);
+      navigation.replace('EditarCompra', { idCompra: novaCompra.id, detalhe: novaCompra.nome });
+    } catch (e) {
+      setErro(tratarErro(e, 'Não foi possível repetir a compra.'));
+      setARepetir(false);
     }
   }
 
@@ -183,6 +208,22 @@ export default function EditarCompraScreen({ navigation, route }) {
           </Pressable>
         </View>
       )}
+
+      {fechada ? (
+        <Pressable
+          style={[s.botaoSecundario, aRepetir && { opacity: 0.6 }]}
+          onPress={confirmarRepetir}
+          disabled={aRepetir}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: aRepetir, busy: aRepetir }}
+        >
+          {aRepetir ? (
+            <ActivityIndicator color={cores.texto} />
+          ) : (
+            <Text style={s.botaoSecundarioTexto}>Repetir compra</Text>
+          )}
+        </Pressable>
+      ) : null}
 
       {fechada && erro ? <Text style={s.erro}>{erro}</Text> : null}
 
