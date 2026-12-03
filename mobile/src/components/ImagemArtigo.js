@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { obterServidor } from '../api/client';
 import { cores } from '../tema';
 
 // O Wikimedia recusa (403) o User-Agent generico do Android, por isso a app identifica-se
@@ -25,9 +26,14 @@ export default function ImagemArtigo({ url, tamanho = 44 }) {
     );
   }
 
+  // Caminhos como /imagens/artigos/arroz.jpg vem do nosso backend, na raiz do servidor (sem /api)
+  const fonte = url.startsWith('/')
+    ? { uri: `${obterServidor()}${url}` }
+    : { uri: url, headers: { 'User-Agent': USER_AGENT } };
+
   return (
     <Image
-      source={{ uri: url, headers: { 'User-Agent': USER_AGENT } }}
+      source={fonte}
       style={[s.imagem, dimensoes]}
       resizeMode="cover"
       onError={() => setFalhou(true)}
