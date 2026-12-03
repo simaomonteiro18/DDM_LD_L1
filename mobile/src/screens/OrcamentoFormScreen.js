@@ -2,12 +2,14 @@ import { useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { criarOrcamento, atualizarOrcamento } from '../api/orcamentos';
 import { mensagemDeErro } from '../api/client';
 import { MESES, formatarDataHora, nomeUtilizador } from '../utils/formatar';
 import { cores } from '../tema';
 
 export default function OrcamentoFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   // Se vier um orçamento nos parâmetros, estamos a editar; senão, a criar
   const existente = route.params?.orcamento;
   const hoje = new Date();
@@ -57,7 +59,7 @@ export default function OrcamentoFormScreen({ navigation, route }) {
   const alteradoPor = nomeUtilizador(existente?.alteradoPor);
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <View>
         <Text style={s.label}>Ano</Text>
         <TextInput

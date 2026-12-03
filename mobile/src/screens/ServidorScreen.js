@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import axios from 'axios';
 import { definirServidor, obterServidor } from '../api/client';
 import { URL_PADRAO, normalizarUrl, urlValido, guardarUrl, reporUrl } from '../config/servidor';
 import { cores } from '../tema';
 
 export default function ServidorScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [url, setUrl] = useState(obterServidor());
   const [mensagem, setMensagem] = useState(null); // { tipo: 'ok' | 'erro', texto }
   const [aTestar, setATestar] = useState(false);
@@ -68,7 +70,7 @@ export default function ServidorScreen({ navigation }) {
   }
 
   return (
-    <View style={s.ecra}>
+    <View style={[s.ecra, { paddingBottom: insets.bottom + 20 }]}>
       <Text style={s.explicacao}>
         Endereço do computador onde está a correr o backend. Muda sempre que trocas de rede (vê o IP com "ipconfig").
       </Text>

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adicionarItemNaoPrevisto, atualizarItem } from '../api/compras';
 import { idDoTipo } from '../api/artigos';
 import { mensagemDeErro } from '../api/client';
@@ -13,6 +14,7 @@ import { cores } from '../tema';
 
 // Modo Compra: adicionar ou editar um artigo nao previsto, ja adquirido (regras 14 e 15)
 export default function ItemNaoPrevistoFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { idCompra } = route.params ?? {};
   // Se vier um item nos parametros, estamos a editar; senao, a adicionar
   const existente = route.params?.item;
@@ -104,7 +106,7 @@ export default function ItemNaoPrevistoFormScreen({ navigation, route }) {
   }
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <SeletorArtigo
         tipos={tipos}
         artigos={artigos}

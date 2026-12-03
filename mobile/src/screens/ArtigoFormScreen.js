@@ -2,12 +2,14 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { criarArtigo, atualizarArtigo, idDoTipo } from '../api/artigos';
 import { listarTiposArtigo } from '../api/tiposArtigo';
 import { mensagemDeErro } from '../api/client';
 import { cores } from '../tema';
 
 export default function ArtigoFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   // Se vier um artigo nos parâmetros, estamos a editar; senão, a criar
   const existente = route.params?.artigo;
   const tipoInicial = route.params?.tipoId ?? null; // filtro ativo na lista (só ao criar)
@@ -75,7 +77,7 @@ export default function ArtigoFormScreen({ navigation, route }) {
   }
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <View>
         <Text style={s.label}>Nome</Text>
         <TextInput

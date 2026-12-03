@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   ScrollView, View, Text, TextInput, Pressable, ActivityIndicator, Alert, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adicionarItemPrevisto, atualizarItem } from '../api/compras';
 import { idDoTipo } from '../api/artigos';
 import { mensagemDeErro } from '../api/client';
@@ -10,6 +11,7 @@ import { cores } from '../tema';
 
 // Adicionar ou editar um item previsto de uma compra aberta
 export default function ItemPrevistoFormScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
   const { idCompra } = route.params ?? {};
   // Se vier um item nos parametros, estamos a editar; senao, a adicionar
   const existente = route.params?.item;
@@ -94,7 +96,7 @@ export default function ItemPrevistoFormScreen({ navigation, route }) {
   }
 
   return (
-    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.ecra} contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
       <SeletorArtigo
         tipos={tipos}
         artigos={artigos}

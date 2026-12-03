@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import {
   View, Text, FlatList, ScrollView, Pressable, ActivityIndicator, Alert, RefreshControl, StyleSheet,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { listarArtigos, apagarArtigo, idDoTipo, nomeDoTipo } from '../api/artigos';
 import { listarTiposArtigo } from '../api/tiposArtigo';
@@ -9,6 +10,7 @@ import { mensagemDeErro } from '../api/client';
 import { cores, sombra } from '../tema';
 
 export default function ArtigosScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [artigos, setArtigos] = useState([]);
   const [tipos, setTipos] = useState([]);
   const [filtro, setFiltro] = useState(null); // id do tipo escolhido; null = Todos
@@ -108,7 +110,7 @@ export default function ArtigosScreen({ navigation }) {
       <FlatList
         data={visiveis}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ gap: 12, paddingBottom: 24, paddingTop: 2 }}
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 24, paddingTop: 2 }}
         refreshControl={
           <RefreshControl refreshing={aAtualizar} onRefresh={() => { setAAtualizar(true); carregar(); }} />
         }
