@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import EcraProvisorioScreen from '../screens/EcraProvisorioScreen';
 import HomeScreen from '../screens/HomeScreen';
+import ComprasScreen from '../screens/ComprasScreen';
 import MaisScreen from '../screens/MaisScreen';
 import { cores } from '../tema';
 
@@ -11,7 +12,7 @@ import { cores } from '../tema';
 // semCabecalho: o ecra tem o seu proprio cabecalho e esconde o da navegacao.
 const SEPARADORES = [
   { nome: 'Inicio', titulo: 'Início', icone: 'home', componente: HomeScreen, semCabecalho: true },
-  { nome: 'Compras', titulo: 'Compras', icone: 'cart', componente: EcraProvisorioScreen },
+  { nome: 'Compras', titulo: 'Compras', icone: 'cart', componente: ComprasScreen, semCabecalho: true },
   { nome: 'Estatisticas', titulo: 'Estatísticas', icone: 'stats-chart', componente: EcraProvisorioScreen },
   { nome: 'Mais', titulo: 'Mais', icone: 'menu', componente: MaisScreen },
 ];

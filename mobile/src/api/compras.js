@@ -24,6 +24,11 @@ export async function atualizarCompra(id, { nome }) {
   return res.data;
 }
 
+// So uma compra aberta pode ser apagada (409 numa fechada); apaga tambem os itens
+export async function apagarCompra(id) {
+  await api.delete(`${BASE}/${id}`);
+}
+
 export async function fecharCompra(id) {
   const res = await api.post(`${BASE}/${id}/fechar`);
   return res.data;
