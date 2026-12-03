@@ -1,7 +1,10 @@
 package pt.istec.ishopping.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,6 +19,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -28,7 +32,11 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import pt.istec.ishopping.config.InicializadorUtilizador;
+import pt.istec.ishopping.model.Artigo;
 import pt.istec.ishopping.model.Compra;
+import pt.istec.ishopping.model.ItemCompra;
+import pt.istec.ishopping.model.ItemCompraNaoPrevisto;
+import pt.istec.ishopping.model.ItemCompraPrevisto;
 import pt.istec.ishopping.model.Utilizador;
 import pt.istec.ishopping.repository.CompraRepository;
 import pt.istec.ishopping.repository.ItemCompraRepository;
@@ -320,5 +328,136 @@ class CompraApiTest {
 
         mockMvc.perform(delete(BASE + "/9").header("Authorization", autorizacao))
                 .andExpect(status().isNotFound());
+    }
+
+    private Artigo criarArtigo(Integer id, String nome) {
+        Artigo artigo = new Artigo();
+        ReflectionTestUtils.setField(artigo, "id", id);
+        artigo.setNome(nome);
+        return artigo;
+    }
+
+    private ItemCompraPrevisto criarPrevisto(Compra compra, Artigo artigo, int quantidadePrevista) {
+        ItemCompraPrevisto item = new ItemCompraPrevisto();
+        item.setArtigo(artigo);
+        item.setQuantidadePrevista(quantidadePrevista);
+        compra.adicionarItem(item);
+        return item;
+    }
+
+    private ItemCompraNaoPrevisto criarNaoPrevisto(Compra compra, Artigo artigo, int quantidadeAdquirida) {
+        ItemCompraNaoPrevisto item = new ItemCompraNaoPrevisto();
+        item.setArtigo(artigo);
+        item.setQuantidadeAdquirida(quantidadeAdquirida);
+        compra.adicionarItem(item);
+        return item;
+    }
+
+    private ResultActions repetir(Integer id) throws Exception {
+        return mockMvc.perform(post(BASE + "/" + id + "/repetir").header("Authorization", autorizacao));
+    }
+
+    private void guardarComId(Integer id) {
+        when(compraRepository.saveAndFlush(any(Compra.class))).thenAnswer(pedido -> {
+            Compra guardada = pedido.getArgument(0);
+            ReflectionTestUtils.setField(guardada, "id", id);
+            return guardada;
+        });
+    }
+
+    @Test
+    void repetirCompraFechadaCriaCompraAbertaComOsItens() throws Exception {
+        Compra original = criarCompraFechada(1);
+        Artigo arroz = criarArtigo(10, "Arroz");
+        Artigo leite = criarArtigo(11, "Leite");
+        ItemCompraPrevisto arrozPrevisto = criarPrevisto(original, arroz, 2);
+        ItemCompraNaoPrevisto leiteNaoPrevisto = criarNaoPrevisto(original, leite, 3);
+        ItemCompraPrevisto arrozOutraVez = criarPrevisto(original, arroz, 1);
+        when(compraRepository.findById(1)).thenReturn(Optional.of(original));
+        when(itemCompraRepository.findByCompraIdOrderByIdAsc(1))
+                .thenReturn(List.of(arrozPrevisto, leiteNaoPrevisto, arrozOutraVez));
+        guardarComId(7);
+
+        repetir(1)
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", endsWith(BASE + "/7")))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.nome").value("Semana 1 (repetida)"))
+                .andExpect(jsonPath("$.fechada").value(false))
+                .andExpect(jsonPath("$.criadoPor.username").value("ana"))
+                .andExpect(jsonPath("$.alteradoPor.username").value("ana"))
+                .andExpect(jsonPath("$.dataAlterado").isNotEmpty())
+                .andExpect(jsonPath("$.fechadaPor").isEmpty())
+                .andExpect(jsonPath("$.totalItensPrevistos").value(2));
+
+        ArgumentCaptor<Compra> guardada = ArgumentCaptor.forClass(Compra.class);
+        verify(compraRepository).saveAndFlush(guardada.capture());
+        Compra nova = guardada.getValue();
+        assertThat(nova).isNotSameAs(original);
+        assertThat(nova.isFechada()).isFalse();
+        assertThat(nova.getItens()).hasSize(2).allSatisfy(item -> {
+            assertThat(item).isInstanceOf(ItemCompraPrevisto.class);
+            assertThat(item.getCompra()).isSameAs(nova);
+            assertThat(item.getQuantidadeAdquirida()).isNull();
+            assertThat(item.getPrecoUnitario()).isNull();
+        });
+        ItemCompraPrevisto primeiro = (ItemCompraPrevisto) nova.getItens().get(0);
+        ItemCompraPrevisto segundo = (ItemCompraPrevisto) nova.getItens().get(1);
+        assertThat(primeiro.getArtigo()).isSameAs(arroz);
+        assertThat(primeiro.getQuantidadePrevista()).isEqualTo(3);
+        assertThat(segundo.getArtigo()).isSameAs(leite);
+        assertThat(segundo.getQuantidadePrevista()).isEqualTo(3);
+    }
+
+    @Test
+    void repetirNaoAlteraACompraOriginal() throws Exception {
+        Compra original = criarCompraFechada(1);
+        ItemCompraPrevisto item = criarPrevisto(original, criarArtigo(10, "Arroz"), 2);
+        when(compraRepository.findById(1)).thenReturn(Optional.of(original));
+        when(itemCompraRepository.findByCompraIdOrderByIdAsc(1)).thenReturn(List.of(item));
+        guardarComId(7);
+
+        repetir(1).andExpect(status().isCreated());
+
+        verify(compraRepository, never()).saveAndFlush(original);
+        assertThat(original.getNome()).isEqualTo("Semana 1");
+        assertThat(original.isFechada()).isTrue();
+        assertThat(original.getAlteradoPor()).isNull();
+        assertThat(original.getItens()).containsExactly(item);
+        assertThat(item.getCompra()).isSameAs(original);
+        assertThat(item.getQuantidadePrevista()).isEqualTo(2);
+    }
+
+    @Test
+    void repetirCortaONomeParaCaberNoCampo() throws Exception {
+        Compra original = criarCompra(1, "n".repeat(100));
+        original.fechar(autenticado);
+        when(compraRepository.findById(1)).thenReturn(Optional.of(original));
+        when(itemCompraRepository.findByCompraIdOrderByIdAsc(1)).thenReturn(List.<ItemCompra>of());
+        guardarComId(7);
+
+        repetir(1)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nome").value("n".repeat(89) + " (repetida)"))
+                .andExpect(jsonPath("$.totalItensPrevistos").value(0));
+    }
+
+    @Test
+    void repetirCompraAbertaDa409() throws Exception {
+        when(compraRepository.findById(1)).thenReturn(Optional.of(criarCompra(1, "Semana 1")));
+
+        repetir(1)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("Só é possível repetir uma compra fechada."));
+        verify(compraRepository, never()).saveAndFlush(any(Compra.class));
+    }
+
+    @Test
+    void repetirInexistenteDa404() throws Exception {
+        when(compraRepository.findById(9)).thenReturn(Optional.empty());
+
+        repetir(9)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.erro").value("A compra não existe."));
     }
 }

@@ -687,6 +687,40 @@ POST /api/compras/5/fechar
 }
 ```
 
+### `POST /api/compras/{id}/repetir`
+
+Cria uma compra nova, aberta, com a mesma lista de uma compra fechada. Não tem corpo. A compra original não é alterada.
+
+- O nome é `"<nome original> (repetida)"`; se passar dos 100 caracteres, o nome original é cortado para caber.
+- `criadoPor` e `alteradoPor` são o utilizador autenticado, com as datas atuais.
+- Cada item da compra original passa a item previsto da compra nova, sem quantidade adquirida nem preço:
+  - item previsto: mesmo artigo e mesma `quantidadePrevista`;
+  - item não previsto: mesmo artigo, com a `quantidadeAdquirida` como `quantidadePrevista`.
+- Se o mesmo artigo aparecer mais de uma vez, fica um só item com as quantidades somadas.
+
+**Códigos:** 201 (com `Location` da compra nova), 400, 404 `"A compra não existe."`, 409 `"Só é possível repetir uma compra fechada."`
+
+```json
+POST /api/compras/5/repetir
+```
+
+```json
+201 Created
+Location: http://IP:8080/api/compras/8
+{
+  "id": 8,
+  "nome": "Compras de sábado (repetida)",
+  "fechada": false,
+  "criadoPor": { "id": 1, "nome": "Ana Silva", "username": "ana.silva" },
+  "dataCriacao": "2026-11-19T10:12:03.511204Z",
+  "alteradoPor": { "id": 1, "nome": "Ana Silva", "username": "ana.silva" },
+  "dataAlterado": "2026-11-19T10:12:03.511371Z",
+  "fechadaPor": null,
+  "dataFechada": null,
+  "totalItensPrevistos": 1
+}
+```
+
 ### `DELETE /api/compras/{id}`
 
 Apaga uma compra aberta e todos os seus itens.
