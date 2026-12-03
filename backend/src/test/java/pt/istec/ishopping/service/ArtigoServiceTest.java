@@ -63,7 +63,7 @@ class ArtigoServiceTest {
         when(artigoRepository.findAllComTipo()).thenReturn(List.of(artigo));
 
         assertThat(artigoService.listar(null))
-                .containsExactly(new ArtigoResposta(1, "Arroz", new TipoArtigoResposta(2, "Mercearia")));
+                .containsExactly(new ArtigoResposta(1, "Arroz", new TipoArtigoResposta(2, "Mercearia"), null));
     }
 
     @Test
@@ -84,16 +84,16 @@ class ArtigoServiceTest {
             return guardado;
         });
 
-        ArtigoResposta resposta = artigoService.criar(new ArtigoCriarPedido("  Arroz ", 2));
+        ArtigoResposta resposta = artigoService.criar(new ArtigoCriarPedido("  Arroz ", 2, null));
 
-        assertThat(resposta).isEqualTo(new ArtigoResposta(5, "Arroz", new TipoArtigoResposta(2, "Mercearia")));
+        assertThat(resposta).isEqualTo(new ArtigoResposta(5, "Arroz", new TipoArtigoResposta(2, "Mercearia"), null));
     }
 
     @Test
     void criarComTipoInexistenteDaNaoEncontrado() {
         when(tipoArtigoRepository.findById(9)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> artigoService.criar(new ArtigoCriarPedido("Arroz", 9)))
+        assertThatThrownBy(() -> artigoService.criar(new ArtigoCriarPedido("Arroz", 9, null)))
                 .isInstanceOf(RecursoNaoEncontradoException.class)
                 .hasMessage("O tipo de artigo não existe.");
         verify(artigoRepository, never()).saveAndFlush(any());
@@ -106,7 +106,7 @@ class ArtigoServiceTest {
         when(artigoRepository.findByIdTipoArtigoAndNomeIgnoreCase(2, "ARROZ"))
                 .thenReturn(Optional.of(criarArtigo(1, "Arroz", tipoArtigo)));
 
-        assertThatThrownBy(() -> artigoService.criar(new ArtigoCriarPedido("ARROZ", 2)))
+        assertThatThrownBy(() -> artigoService.criar(new ArtigoCriarPedido("ARROZ", 2, null)))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage(NOME_EM_USO);
         verify(artigoRepository, never()).saveAndFlush(any());
@@ -119,7 +119,7 @@ class ArtigoServiceTest {
         when(artigoRepository.saveAndFlush(any(Artigo.class)))
                 .thenThrow(new DataIntegrityViolationException("uq_artigo_tipo_nome"));
 
-        assertThatThrownBy(() -> artigoService.criar(new ArtigoCriarPedido("Arroz", 2)))
+        assertThatThrownBy(() -> artigoService.criar(new ArtigoCriarPedido("Arroz", 2, null)))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage(NOME_EM_USO);
     }
@@ -132,9 +132,9 @@ class ArtigoServiceTest {
         when(artigoRepository.findByIdTipoArtigoAndNomeIgnoreCase(3, "Sabão")).thenReturn(Optional.empty());
         when(artigoRepository.saveAndFlush(artigo)).thenReturn(artigo);
 
-        ArtigoResposta resposta = artigoService.atualizar(1, new ArtigoAtualizarPedido("Sabão", 3));
+        ArtigoResposta resposta = artigoService.atualizar(1, new ArtigoAtualizarPedido("Sabão", 3, null));
 
-        assertThat(resposta).isEqualTo(new ArtigoResposta(1, "Sabão", new TipoArtigoResposta(3, "Limpeza")));
+        assertThat(resposta).isEqualTo(new ArtigoResposta(1, "Sabão", new TipoArtigoResposta(3, "Limpeza"), null));
     }
 
     @Test
@@ -146,7 +146,7 @@ class ArtigoServiceTest {
         when(artigoRepository.findByIdTipoArtigoAndNomeIgnoreCase(2, "ARROZ")).thenReturn(Optional.of(artigo));
         when(artigoRepository.saveAndFlush(artigo)).thenReturn(artigo);
 
-        assertThat(artigoService.atualizar(1, new ArtigoAtualizarPedido("ARROZ", 2)).nome()).isEqualTo("ARROZ");
+        assertThat(artigoService.atualizar(1, new ArtigoAtualizarPedido("ARROZ", 2, null)).nome()).isEqualTo("ARROZ");
     }
 
     @Test
@@ -157,7 +157,7 @@ class ArtigoServiceTest {
         when(artigoRepository.findByIdTipoArtigoAndNomeIgnoreCase(3, "Sabão"))
                 .thenReturn(Optional.of(criarArtigo(7, "Sabão", destino)));
 
-        assertThatThrownBy(() -> artigoService.atualizar(1, new ArtigoAtualizarPedido("Sabão", 3)))
+        assertThatThrownBy(() -> artigoService.atualizar(1, new ArtigoAtualizarPedido("Sabão", 3, null)))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage(NOME_EM_USO);
         verify(artigoRepository, never()).saveAndFlush(any());
@@ -167,7 +167,7 @@ class ArtigoServiceTest {
     void atualizarInexistenteDaNaoEncontrado() {
         when(artigoRepository.findById(9)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> artigoService.atualizar(9, new ArtigoAtualizarPedido("Arroz", 2)))
+        assertThatThrownBy(() -> artigoService.atualizar(9, new ArtigoAtualizarPedido("Arroz", 2, null)))
                 .isInstanceOf(RecursoNaoEncontradoException.class)
                 .hasMessage("O artigo não existe.");
     }
@@ -177,7 +177,7 @@ class ArtigoServiceTest {
         when(artigoRepository.findById(1)).thenReturn(Optional.of(criarArtigo(1, "Arroz", criarTipo(2, "Mercearia"))));
         when(tipoArtigoRepository.findById(9)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> artigoService.atualizar(1, new ArtigoAtualizarPedido("Arroz", 9)))
+        assertThatThrownBy(() -> artigoService.atualizar(1, new ArtigoAtualizarPedido("Arroz", 9, null)))
                 .isInstanceOf(RecursoNaoEncontradoException.class)
                 .hasMessage("O tipo de artigo não existe.");
     }

@@ -17,7 +17,8 @@ CREATE UNIQUE INDEX uq_tipo_artigo_nome ON tipo_artigo (LOWER(nome));
 CREATE TABLE artigo (
     id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome           VARCHAR(100) NOT NULL,
-    id_tipo_artigo INTEGER NOT NULL REFERENCES tipo_artigo (id) ON DELETE RESTRICT
+    id_tipo_artigo INTEGER NOT NULL REFERENCES tipo_artigo (id) ON DELETE RESTRICT,
+    imagem_url     VARCHAR(500)
 );
 
 CREATE UNIQUE INDEX uq_artigo_tipo_nome ON artigo (id_tipo_artigo, LOWER(nome));

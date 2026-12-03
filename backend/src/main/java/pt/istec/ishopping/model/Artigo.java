@@ -25,6 +25,9 @@ public class Artigo {
     @JoinColumn(name = "id_tipo_artigo", nullable = false)
     private TipoArtigo tipoArtigo;
 
+    @Column(name = "imagem_url", length = 500)
+    private String imagemUrl;
+
     public Integer getId() {
         return id;
     }
@@ -43,5 +46,13 @@ public class Artigo {
 
     public void setTipoArtigo(TipoArtigo tipoArtigo) {
         this.tipoArtigo = tipoArtigo;
+    }
+
+    public String getImagemUrl() {
+        return imagemUrl;
+    }
+
+    public void setImagemUrl(String imagemUrl) {
+        this.imagemUrl = imagemUrl;
     }
 }

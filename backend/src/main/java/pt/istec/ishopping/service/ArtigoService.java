@@ -54,6 +54,7 @@ public class ArtigoService {
         Artigo artigo = new Artigo();
         artigo.setNome(pedido.nome());
         artigo.setTipoArtigo(tipoArtigo);
+        artigo.setImagemUrl(vazioParaNull(pedido.imagemUrl()));
         return ArtigoResposta.de(guardar(artigo));
     }
 
@@ -68,6 +69,7 @@ public class ArtigoService {
                 });
         artigo.setNome(pedido.nome());
         artigo.setTipoArtigo(tipoArtigo);
+        artigo.setImagemUrl(vazioParaNull(pedido.imagemUrl()));
         return ArtigoResposta.de(guardar(artigo));
     }
 
@@ -90,6 +92,10 @@ public class ArtigoService {
     private TipoArtigo procurarTipo(Integer idTipoArtigo) {
         return tipoArtigoRepository.findById(idTipoArtigo)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("O tipo de artigo não existe."));
+    }
+
+    private static String vazioParaNull(String texto) {
+        return texto == null || texto.isBlank() ? null : texto;
     }
 
     private Artigo guardar(Artigo artigo) {
