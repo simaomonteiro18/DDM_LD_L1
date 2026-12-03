@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import { ENTRADAS_GESTAO } from '../navigation/rotas';
 import { exportarComprasFechadas, soTemCabecalho } from '../api/exportar';
 import { mensagemDeErro } from '../api/client';
-import { cores } from '../tema';
+import { cores, sombra } from '../tema';
 
 // Grava o CSV na cache da app e abre o menu de partilha do sistema (regra 19)
 async function exportarCsv() {
@@ -115,10 +115,10 @@ export default function MaisScreen({ navigation }) {
 
 const s = StyleSheet.create({
   fundo: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: 16, paddingBottom: 32 },
+  conteudo: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 32 },
   cartaoUtilizador: {
-    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 14,
-    backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.bordaSuave,
+    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20,
+    backgroundColor: cores.cartao, ...sombra,
   },
   avatar: {
     width: 52, height: 52, borderRadius: 26, backgroundColor: cores.primariaSuave,
@@ -132,14 +132,14 @@ const s = StyleSheet.create({
     marginTop: 24, marginBottom: 8, marginLeft: 4,
   },
   lista: {
-    borderRadius: 14, backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.bordaSuave, overflow: 'hidden',
+    borderRadius: 20, backgroundColor: cores.cartao, ...sombra,
   },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingHorizontal: 16 },
   linhaSeparada: { borderTopWidth: 1, borderTopColor: cores.bordaSuave },
   linhaTexto: { flex: 1, fontSize: 16, color: cores.texto, paddingVertical: 14 },
   sair: {
-    flexDirection: 'row', gap: 8, marginTop: 28, minHeight: 52, borderRadius: 14, borderWidth: 1.5,
-    borderColor: '#E7B4AE', alignItems: 'center', justifyContent: 'center',
+    flexDirection: 'row', gap: 8, marginTop: 28, minHeight: 52, borderRadius: 16, borderWidth: 0,
+    backgroundColor: cores.erroSuave, alignItems: 'center', justifyContent: 'center',
   },
   sairTexto: { color: cores.erro, fontSize: 15, fontWeight: '700' },
   premido: { opacity: 0.6 },

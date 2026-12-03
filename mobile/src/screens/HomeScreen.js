@@ -1,12 +1,17 @@
 import { useCallback, useState } from 'react';
 import { View, Text, Pressable, ScrollView, ActivityIndicator, RefreshControl, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import api, { mensagemDeErro } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { nomeDoMes, formatarEuro, formatarDiaMesLisboa } from '../utils/formatar';
-import { cores } from '../tema';
+import { cores, sombra } from '../tema';
 
 // Ecra Inicio: orcamento do mes e compras abertas
 export default function HomeScreen({ navigation }) {
+  const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const [orcamento, setOrcamento] = useState(null);
   const [semOrcamento, setSemOrcamento] = useState(false);
   const [erroOrcamento, setErroOrcamento] = useState('');
@@ -57,10 +62,29 @@ export default function HomeScreen({ navigation }) {
     carregar();
   }
 
+  const nome = user?.nome ?? user?.username ?? '';
+  const primeiroNome = nome.trim().split(/\s+/)[0] || 'utilizador';
+  const inicial = (primeiroNome[0] ?? '?').toUpperCase();
+
+  const cabecalho = (
+    <View style={[s.cabecalho, { paddingTop: insets.top + 24 }]}>
+      <View style={s.cabecalhoTexto}>
+        <Text style={s.ola}>Olá, {primeiroNome}</Text>
+        <Text style={s.tituloApp}>iShopping</Text>
+      </View>
+      <View style={s.avatar} accessibilityLabel={`Utilizador ${nome}`}>
+        <Text style={s.avatarTexto}>{inicial}</Text>
+      </View>
+    </View>
+  );
+
   if (aCarregar) {
     return (
-      <View style={s.centro}>
-        <ActivityIndicator size="large" color={cores.primaria} />
+      <View style={s.fundo}>
+        {cabecalho}
+        <View style={s.centro}>
+          <ActivityIndicator size="large" color={cores.primaria} />
+        </View>
       </View>
     );
   }
@@ -71,6 +95,8 @@ export default function HomeScreen({ navigation }) {
       contentContainerStyle={s.conteudo}
       refreshControl={<RefreshControl refreshing={aAtualizar} onRefresh={atualizar} colors={[cores.primaria]} />}
     >
+      {cabecalho}
+
       <CartaoOrcamento
         orcamento={orcamento}
         semOrcamento={semOrcamento}
@@ -79,11 +105,31 @@ export default function HomeScreen({ navigation }) {
         onTentarOutraVez={tentarOutraVez}
       />
 
+      <View style={s.atalhos}>
+        <Pressable
+          style={({ pressed }) => [s.atalho, pressed && s.premido]}
+          onPress={() => navigation.navigate('EditarCompra')}
+          accessibilityRole="button"
+        >
+          <Ionicons name="add-circle-outline" size={22} color={cores.primaria} />
+          <Text style={s.atalhoTexto}>Nova compra</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [s.atalho, pressed && s.premido]}
+          onPress={() => navigation.navigate('Estatisticas')}
+          accessibilityRole="button"
+        >
+          <Ionicons name="stats-chart-outline" size={22} color={cores.primaria} />
+          <Text style={s.atalhoTexto}>Estatísticas</Text>
+        </Pressable>
+      </View>
+
       <View style={s.cabecalhoSeccao}>
         <Text style={s.seccao}>Compras abertas</Text>
         <Pressable
           onPress={() => navigation.navigate('Compras')}
           hitSlop={12}
+          style={s.verTodasToque}
           accessibilityRole="link"
         >
           <Text style={s.verTodas}>Ver todas</Text>
@@ -127,19 +173,43 @@ function CartaoOrcamento({ orcamento, semOrcamento, erro, onDefinir, onTentarOut
     );
   }
   const { mes, orcamento: valor, gasto, disponivel, percentagemRestante, ultrapassado } = orcamento;
+  // Percentagem gasta, entre 0 e 100, para a largura da barra
+  const total = Number(valor);
+  const gastoNum = Number(gasto);
+  const percentagemGasta = total > 0
+    ? Math.min(100, Math.max(0, (gastoNum / total) * 100))
+    : (gastoNum > 0 ? 100 : 0);
+
   return (
-    <View style={s.cartao}>
+    <View style={s.destaque}>
       <View style={s.linhaTitulo}>
-        <Text style={s.tituloOrcamento}>Orçamento de {nomeDoMes(mes).toLowerCase()}</Text>
+        <Text style={s.destaqueTitulo}>Orçamento de {nomeDoMes(mes).toLowerCase()}</Text>
         {ultrapassado ? (
-          <Text style={[s.selo, s.seloErro]}>Ultrapassado</Text>
+          <View style={[s.seloDestaque, s.seloUltrapassado]}>
+            <Ionicons name="warning" size={14} color="#fff" />
+            <Text style={s.seloDestaqueTexto}>Ultrapassado</Text>
+          </View>
         ) : percentagemRestante != null ? (
-          <Text style={s.selo}>Restam {percentagemRestante}%</Text>
+          <View style={s.seloDestaque}>
+            <Text style={s.seloDestaqueTexto}>Restam {percentagemRestante}%</Text>
+          </View>
         ) : null}
       </View>
-      <Text style={s.rotulo}>Disponível</Text>
-      <Text style={[s.disponivel, ultrapassado && s.textoErro]}>{formatarEuro(disponivel)}</Text>
-      <Text style={s.gastos}>Gastos {formatarEuro(gasto)} de {formatarEuro(valor)}</Text>
+
+      <Text style={s.destaqueRotulo}>Disponível</Text>
+      {ultrapassado ? (
+        <View style={s.avisoForte} accessibilityRole="alert">
+          <Ionicons name="warning" size={22} color="#fff" />
+          <Text style={s.avisoForteValor}>{formatarEuro(disponivel)}</Text>
+        </View>
+      ) : (
+        <Text style={s.destaqueValor}>{formatarEuro(disponivel)}</Text>
+      )}
+
+      <View style={s.barraTrilho}>
+        <View style={[s.barraPreenchida, { width: `${percentagemGasta}%` }]} />
+      </View>
+      <Text style={s.destaqueRotulo}>Gastos {formatarEuro(gasto)} de {formatarEuro(valor)}</Text>
     </View>
   );
 }
@@ -149,13 +219,20 @@ function CartaoCompra({ compra, onEditar, onIniciar }) {
   const itens = total === 1 ? '1 item previsto' : `${total} itens previstos`;
   return (
     <View style={s.cartao}>
-      <Text style={s.nomeCompra}>{compra.nome}</Text>
-      <Text style={s.detalheCompra}>
-        {itens}, criado por {compra.criadoPor?.nome ?? compra.criadoPor?.username} · {formatarDiaMesLisboa(compra.dataCriacao)}
-      </Text>
+      <View style={s.linhaCompra}>
+        <View style={s.iconeLista}>
+          <Ionicons name="cart" size={22} color={cores.primaria} />
+        </View>
+        <View style={s.textoCompra}>
+          <Text style={s.nomeCompra}>{compra.nome}</Text>
+          <Text style={s.detalheCompra}>
+            {itens} · criada a {formatarDiaMesLisboa(compra.dataCriacao)}
+          </Text>
+        </View>
+      </View>
       <View style={s.botoes}>
         <Pressable
-          style={({ pressed }) => [s.botaoSecundario, pressed && s.premido]}
+          style={({ pressed }) => [s.botaoSecundario, s.botaoFlex, pressed && s.premido]}
           onPress={onEditar}
           accessibilityRole="button"
           accessibilityLabel={`Editar a compra ${compra.nome}`}
@@ -191,46 +268,73 @@ function CaixaErro({ mensagem, onTentarOutraVez }) {
 }
 
 const s = StyleSheet.create({
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.fundo },
   fundo: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: 16, paddingBottom: 32 },
-  cartao: {
-    backgroundColor: cores.cartao, borderWidth: 1, borderColor: cores.bordaSuave, borderRadius: 14,
-    padding: 16, marginBottom: 12, gap: 6,
+  centro: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  conteudo: { paddingHorizontal: 20, paddingBottom: 32, gap: 16 },
+  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 0 },
+  cabecalhoTexto: { flex: 1 },
+  ola: { fontSize: 14, color: cores.textoSecundario },
+  tituloApp: { fontSize: 26, fontWeight: '800', color: cores.texto },
+  avatar: {
+    width: 44, height: 44, borderRadius: 22, backgroundColor: cores.primariaSuave,
+    alignItems: 'center', justifyContent: 'center',
   },
+  avatarTexto: { fontSize: 18, fontWeight: '700', color: cores.primaria },
+
+  destaque: { backgroundColor: cores.primaria, borderRadius: 24, padding: 20, gap: 8, ...sombra },
   linhaTitulo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
-  tituloOrcamento: { flexShrink: 1, fontSize: 16, fontWeight: '700', color: cores.texto },
-  selo: {
-    fontSize: 13, fontWeight: '700', color: cores.primaria, backgroundColor: cores.primariaSuave,
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden',
+  destaqueTitulo: { flexShrink: 1, fontSize: 16, fontWeight: '700', color: '#fff' },
+  destaqueRotulo: { fontSize: 13, color: cores.primariaSuave },
+  destaqueValor: { fontSize: 40, fontWeight: '800', color: '#fff' },
+  seloDestaque: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 3, paddingHorizontal: 8,
+    borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)',
   },
-  seloErro: { color: cores.erro, backgroundColor: cores.erroSuave },
-  rotulo: { fontSize: 13, color: cores.textoSecundario, marginTop: 4 },
-  disponivel: { fontSize: 32, fontWeight: '800', color: cores.texto },
-  textoErro: { color: cores.erro },
-  gastos: { fontSize: 14, color: cores.textoSecundario },
-  semOrcamento: { fontSize: 16, fontWeight: '600', color: cores.texto, marginBottom: 8 },
-  cabecalhoSeccao: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 10,
+  seloUltrapassado: { backgroundColor: cores.erro },
+  seloDestaqueTexto: { fontSize: 12, fontWeight: '700', color: '#fff' },
+  avisoForte: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start',
+    backgroundColor: cores.erro, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 14,
   },
-  seccao: { fontSize: 18, fontWeight: '800', color: cores.texto },
+  avisoForteValor: { fontSize: 32, fontWeight: '800', color: '#fff' },
+  barraTrilho: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden', marginTop: 4 },
+  barraPreenchida: { height: 8, borderRadius: 4, backgroundColor: cores.fundo },
+
+  atalhos: { flexDirection: 'row', gap: 12 },
+  atalho: {
+    flex: 1, minHeight: 52, borderRadius: 16, backgroundColor: cores.cartao, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 8, ...sombra,
+  },
+  atalhoTexto: { fontSize: 15, fontWeight: '700', color: cores.primaria },
+
+  cartao: { backgroundColor: cores.cartao, borderRadius: 20, padding: 16, gap: 12, ...sombra },
+  semOrcamento: { fontSize: 16, fontWeight: '700', color: cores.texto },
+  cabecalhoSeccao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  seccao: { fontSize: 18, fontWeight: '700', color: cores.texto },
+  verTodasToque: { minHeight: 44, justifyContent: 'center' },
   verTodas: { fontSize: 15, fontWeight: '700', color: cores.primaria },
-  vazio: { fontSize: 15, color: cores.textoSecundario, paddingVertical: 16 },
+  vazio: { fontSize: 15, color: cores.textoSecundario, paddingVertical: 8 },
+  linhaCompra: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconeLista: {
+    width: 44, height: 44, borderRadius: 14, backgroundColor: cores.primariaSuave,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  textoCompra: { flex: 1, gap: 2 },
   nomeCompra: { fontSize: 16, fontWeight: '700', color: cores.texto },
-  detalheCompra: { fontSize: 14, color: cores.textoSecundario },
-  botoes: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  detalheCompra: { fontSize: 13, color: cores.textoSecundario },
+  botoes: { flexDirection: 'row', gap: 10 },
   botaoPrimario: {
-    minHeight: 48, borderRadius: 12, backgroundColor: cores.primaria,
+    minHeight: 52, borderRadius: 16, backgroundColor: cores.primaria,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16,
   },
   botaoFlex: { flex: 1 },
   botaoPrimarioTexto: { color: '#fff', fontSize: 15, fontWeight: '700' },
   botaoSecundario: {
-    minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: cores.borda, backgroundColor: cores.cartao,
+    minHeight: 52, borderRadius: 16, backgroundColor: cores.primariaSuave,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16,
   },
-  botaoSecundarioTexto: { color: cores.texto, fontSize: 15, fontWeight: '700' },
+  botaoSecundarioTexto: { color: cores.primaria, fontSize: 15, fontWeight: '700' },
   premido: { opacity: 0.6 },
-  caixaErro: { backgroundColor: cores.erroSuave, borderRadius: 12, padding: 14, gap: 12, marginBottom: 12 },
+  caixaErro: { backgroundColor: cores.erroSuave, borderRadius: 12, padding: 12, gap: 12 },
   erro: { color: cores.erro, fontSize: 15 },
 });
