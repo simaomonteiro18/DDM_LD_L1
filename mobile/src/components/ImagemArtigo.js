@@ -3,6 +3,9 @@ import { View, Image, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { cores } from '../tema';
 
+// O Wikimedia recusa (403) o User-Agent generico do Android, por isso a app identifica-se
+const USER_AGENT = 'iShopping/1.0 (projeto academico ISTEC)';
+
 // Imagem quadrada de um artigo. Sem url, ou se a imagem falhar, mostra um icone no mesmo tamanho.
 export default function ImagemArtigo({ url, tamanho = 44 }) {
   const [falhou, setFalhou] = useState(false);
@@ -24,7 +27,7 @@ export default function ImagemArtigo({ url, tamanho = 44 }) {
 
   return (
     <Image
-      source={{ uri: url }}
+      source={{ uri: url, headers: { 'User-Agent': USER_AGENT } }}
       style={[s.imagem, dimensoes]}
       resizeMode="cover"
       onError={() => setFalhou(true)}
