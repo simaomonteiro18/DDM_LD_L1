@@ -63,6 +63,16 @@ public class CompraController {
         return compraService.fechar(id);
     }
 
+    @PostMapping("/{id}/repetir")
+    public ResponseEntity<CompraResposta> repetir(@PathVariable Integer id) {
+        CompraResposta criado = compraService.repetir(id);
+        URI localizacao = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/compras/{id}")
+                .buildAndExpand(criado.id())
+                .toUri();
+        return ResponseEntity.created(localizacao).body(criado);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void apagar(@PathVariable Integer id) {

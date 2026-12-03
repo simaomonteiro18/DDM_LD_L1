@@ -34,6 +34,12 @@ export async function fecharCompra(id) {
   return res.data;
 }
 
+// Cria uma compra nova, aberta, com os artigos de uma compra fechada (devolve a compra nova)
+export async function repetirCompra(id) {
+  const res = await api.post(`${BASE}/${id}/repetir`);
+  return res.data;
+}
+
 export async function listarItens(idCompra) {
   const res = await api.get(`${BASE}/${idCompra}/itens`);
   return res.data;
