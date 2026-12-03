@@ -298,6 +298,9 @@ Objeto artigo na resposta:
 | `id` | número | |
 | `nome` | string | |
 | `tipo` | objeto | Tipo de artigo: `id`, `nome` |
+| `imagemUrl` | string ou `null` | URL da imagem do artigo; `null` se não tiver imagem |
+
+Os itens das compras trazem o artigo neste formato, por isso também incluem a `imagemUrl`.
 
 ### `GET /api/artigos`
 
@@ -312,8 +315,14 @@ GET /api/artigos?idTipoArtigo=1
 
 200 OK
 [
-  { "id": 1, "nome": "Arroz", "tipo": { "id": 1, "nome": "Mercearia" } },
-  { "id": 3, "nome": "Azeite", "tipo": { "id": 1, "nome": "Mercearia" } }
+  {
+    "id": 1, "nome": "Arroz", "tipo": { "id": 1, "nome": "Mercearia" },
+    "imagemUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/WhiteRice.jpg?width=300"
+  },
+  {
+    "id": 3, "nome": "Azeite", "tipo": { "id": 1, "nome": "Mercearia" },
+    "imagemUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Olive_oil_from_Oneglia.jpg?width=300"
+  }
 ]
 ```
 
@@ -333,36 +342,37 @@ Cria um artigo.
 |---|---|---|---|
 | `nome` | string | sim | `"O nome é obrigatório."`; `"O nome não pode ter mais de 100 caracteres."`; único dentro do mesmo tipo, sem distinguir maiúsculas (409). |
 | `idTipoArtigo` | número inteiro | sim | `"O tipo de artigo é obrigatório."`; tem de existir (404). |
+| `imagemUrl` | string | não | `"O URL da imagem tem de começar por http:// ou https://."` (sem espaços); `"O URL da imagem não pode ter mais de 500 caracteres."`. Texto vazio ou só com espaços fica `null`. |
 
 **Códigos:** 201 (com `Location`), 400, 404 `"O tipo de artigo não existe."`, 409 `"Já existe um artigo com este nome neste tipo de artigo."`
 
 ```json
 POST /api/artigos
-{ "nome": "Leite", "idTipoArtigo": 1 }
+{ "nome": "Leite", "idTipoArtigo": 1, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ```json
 201 Created
 Location: http://IP:8080/api/artigos/16
-{ "id": 16, "nome": "Leite", "tipo": { "id": 1, "nome": "Mercearia" } }
+{ "id": 16, "nome": "Leite", "tipo": { "id": 1, "nome": "Mercearia" }, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ### `PUT /api/artigos/{id}`
 
-Altera o nome e o tipo de um artigo.
+Altera o nome, o tipo e a imagem de um artigo.
 
-**Pedido:** igual ao `POST`. Mudar de tipo verifica a unicidade do nome no tipo de destino.
+**Pedido:** igual ao `POST`. Mudar de tipo verifica a unicidade do nome no tipo de destino. Um pedido sem `imagemUrl` (ou com `null` ou texto vazio) retira a imagem ao artigo.
 
 **Códigos:** 200, 400, 404 (`"O artigo não existe."` ou `"O tipo de artigo não existe."`), 409 `"Já existe um artigo com este nome neste tipo de artigo."`
 
 ```json
 PUT /api/artigos/16
-{ "nome": "Leite meio-gordo", "idTipoArtigo": 1 }
+{ "nome": "Leite meio-gordo", "idTipoArtigo": 1, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ```json
 200 OK
-{ "id": 16, "nome": "Leite meio-gordo", "tipo": { "id": 1, "nome": "Mercearia" } }
+{ "id": 16, "nome": "Leite meio-gordo", "tipo": { "id": 1, "nome": "Mercearia" }, "imagemUrl": "https://exemplo.pt/leite.jpg" }
 ```
 
 ### `DELETE /api/artigos/{id}`

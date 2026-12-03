@@ -9,6 +9,7 @@ import {
 } from '../api/compras';
 import { obterOrcamentoDisponivel } from '../api/orcamentos';
 import { mensagemDeErro } from '../api/client';
+import ImagemArtigo from '../components/ImagemArtigo';
 import { formatarDataHora, formatarEuro, nomeUtilizador } from '../utils/formatar';
 import { cores } from '../tema';
 
@@ -294,17 +295,20 @@ function CartaoItem({ item, aApagar, onAbrir, onApagar }) {
 
   const conteudo = (
     <>
-      <Text style={s.nome}>{item.artigo?.nome}</Text>
-      {item.artigo?.tipo?.nome ? <Text style={s.detalhe}>{item.artigo.tipo.nome}</Text> : null}
-      {naoPrevisto ? null : <Text style={s.detalhe}>Quantidade prevista: {item.quantidadePrevista}</Text>}
-      {adquirido ? (
-        <Text style={s.adquirido}>
-          Adquirido: {item.quantidadeAdquirida} x {formatarEuro(item.precoUnitario)} = {formatarEuro(centimos(item) / 100)}
-        </Text>
-      ) : (
-        <Text style={s.porAdquirir}>{onAbrir ? 'Por adquirir' : 'Não adquirido'}</Text>
-      )}
-      {item.observacoes ? <Text style={s.observacoes}>{item.observacoes}</Text> : null}
+      <ImagemArtigo url={item.artigo?.imagemUrl} tamanho={44} />
+      <View style={s.textosItem}>
+        <Text style={s.nome}>{item.artigo?.nome}</Text>
+        {item.artigo?.tipo?.nome ? <Text style={s.detalhe}>{item.artigo.tipo.nome}</Text> : null}
+        {naoPrevisto ? null : <Text style={s.detalhe}>Quantidade prevista: {item.quantidadePrevista}</Text>}
+        {adquirido ? (
+          <Text style={s.adquirido}>
+            Adquirido: {item.quantidadeAdquirida} x {formatarEuro(item.precoUnitario)} = {formatarEuro(centimos(item) / 100)}
+          </Text>
+        ) : (
+          <Text style={s.porAdquirir}>{onAbrir ? 'Por adquirir' : 'Não adquirido'}</Text>
+        )}
+        {item.observacoes ? <Text style={s.observacoes}>{item.observacoes}</Text> : null}
+      </View>
     </>
   );
 
@@ -374,7 +378,8 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: cores.bordaSuave, borderRadius: 14, paddingRight: 8,
   },
   cartaoAdquirido: { borderColor: cores.primaria, backgroundColor: cores.primariaSuave },
-  cartaoInfo: { flex: 1, paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
+  cartaoInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, gap: 12 },
+  textosItem: { flex: 1, gap: 4 },
   nome: { fontSize: 16, fontWeight: '700', color: cores.texto },
   detalhe: { fontSize: 14, color: cores.textoSecundario },
   adquirido: { fontSize: 14, fontWeight: '700', color: cores.primaria },

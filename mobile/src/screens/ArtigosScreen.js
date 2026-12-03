@@ -7,6 +7,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { listarArtigos, apagarArtigo, idDoTipo, nomeDoTipo } from '../api/artigos';
 import { listarTiposArtigo } from '../api/tiposArtigo';
 import { mensagemDeErro } from '../api/client';
+import ImagemArtigo from '../components/ImagemArtigo';
 import { cores, sombra } from '../tema';
 
 export default function ArtigosScreen({ navigation }) {
@@ -127,8 +128,11 @@ export default function ArtigosScreen({ navigation }) {
               style={s.cartaoInfo}
               onPress={() => navigation.navigate('ArtigoForm', { artigo: item })}
             >
-              <Text style={s.nome}>{item.nome}</Text>
-              {tipoDe(item) ? <Text style={s.tipo}>{tipoDe(item)}</Text> : null}
+              <ImagemArtigo url={item.imagemUrl} tamanho={44} />
+              <View style={s.textos}>
+                <Text style={s.nome}>{item.nome}</Text>
+                {tipoDe(item) ? <Text style={s.tipo}>{tipoDe(item)}</Text> : null}
+              </View>
             </Pressable>
             <Pressable
               style={s.botaoApagar}
@@ -166,7 +170,8 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: cores.cartao,
     borderRadius: 20, paddingRight: 8, ...sombra,
   },
-  cartaoInfo: { flex: 1, paddingVertical: 16, paddingHorizontal: 16, gap: 4 },
+  cartaoInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingHorizontal: 16, gap: 12 },
+  textos: { flex: 1, gap: 4 },
   nome: { fontSize: 16, fontWeight: '700', color: cores.texto },
   tipo: { fontSize: 14, color: cores.textoSecundario },
   botaoApagar: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
